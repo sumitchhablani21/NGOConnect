@@ -11,7 +11,7 @@ const Creator = () => {
         <div className="mb-8">
           <div className="w-50 h-50 sm:w-60 sm:h-60 rounded-full mx-auto border-4 border-purple-500 p-1 hover:scale-105 transition-transform duration-300">
             <img
-              src="/sumit.jpg"
+              src="/sumit.png"
               className="w-full h-full rounded-full object-cover"
             />
           </div>
