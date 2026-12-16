@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from "react";
 import { Link, useNavigate } from "react-router-dom";
+import { FaLeaf } from "react-icons/fa";
 import { useAuth } from "../context/AuthContext";
 
 const Login = () => {
@@ -41,39 +42,47 @@ const Login = () => {
   }, [currentUser, navigate]);
 
   return (
-    <div className="min-h-screen bg-slate-900 flex items-center justify-center px-4 sm:px-6 lg:px-8">
-      <div className="max-w-md w-full space-y-8">
-        <div className="text-center">
-          <h2 className="text-2xl font-bold text-white mb-2">Welcome Back</h2>
-          <p className="text-gray-400">
-            Sign in to your account to continue making a difference
+    <div className="page-shell flex min-h-[calc(100vh-4.5rem)] items-center justify-center px-5 py-14 sm:px-8">
+      <div className="page-enter w-full max-w-[28rem]">
+        <div className="mb-7 text-center">
+          <span className="mx-auto grid h-12 w-12 place-items-center rounded-2xl bg-[#e6f0e4] text-[#3d7655]">
+            <FaLeaf aria-hidden="true" size={18} />
+          </span>
+          <p className="eyebrow mt-6 justify-center">Welcome back</p>
+          <h1 className="mt-3 text-3xl font-semibold tracking-[-0.05em] text-[#1d2b24] sm:text-4xl">
+            Good to see you again.
+          </h1>
+          <p className="mt-3 text-sm leading-6 text-[#748178]">
+            Sign in to find your next way to make a difference.
           </p>
         </div>
 
-        <div className="bg-slate-800/50 backdrop-blur-sm border border-slate-700 rounded-xl p-8 shadow-xl">
-          <form onSubmit={handleSubmit} className="space-y-6">
+        <div className="rounded-[1.75rem] border border-[#e7ece5] bg-white p-6 shadow-[0_24px_70px_-45px_rgba(34,74,51,0.35)] sm:p-9">
+          <form onSubmit={handleSubmit} className="space-y-5">
             <div>
               <label
                 htmlFor="email"
-                className="block text-sm font-medium text-gray-300 mb-2"
+                className="mb-2 block text-sm font-medium text-[#37493e]"
               >
-                Email Address
+                Email address
               </label>
               <input
                 id="email"
                 name="email"
                 type="email"
+                autoComplete="email"
+                required
                 value={formData.email}
                 onChange={handleChange}
-                className="w-full px-4 py-3 bg-slate-700 border rounded-lg text-white placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-purple-500 focus:border-transparent transition-all duration-200"
-                placeholder="Enter your email"
+                className="field-control"
+                placeholder="you@example.com"
               />
             </div>
 
             <div>
               <label
                 htmlFor="password"
-                className="block text-sm font-medium text-gray-300 mb-2"
+                className="mb-2 block text-sm font-medium text-[#37493e]"
               >
                 Password
               </label>
@@ -81,44 +90,46 @@ const Login = () => {
                 id="password"
                 name="password"
                 type="password"
+                autoComplete="current-password"
+                required
                 value={formData.password}
                 onChange={handleChange}
-                className="w-full px-4 py-3 bg-slate-700 border rounded-lg text-white placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-purple-500 focus:border-transparent transition-all duration-200"
+                className="field-control"
                 placeholder="Enter your password"
               />
             </div>
 
+            {error && (
+              <div
+                role="alert"
+                className="rounded-xl border border-[#f1d5d0] bg-[#fff6f4] px-4 py-3 text-sm text-[#a34539]"
+              >
+                {error}
+              </div>
+            )}
+
             <button
               type="submit"
               disabled={loading}
-              className={`w-full bg-gradient-to-r from-purple-600 to-blue-600 hover:from-purple-700 hover:to-blue-700 text-white font-semibold py-3 px-4 rounded-lg transition-all duration-300 transform ${
-                loading
-                  ? "opacity-70 cursor-not-allowed"
-                  : "hover:scale-105 active:scale-95 shadow-lg hover:shadow-xl"
-              }`}
+              className="inline-flex min-h-12 w-full items-center justify-center rounded-full bg-[#255b43] px-5 text-sm font-semibold text-white transition hover:bg-[#1d4b37] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#255b43] disabled:cursor-not-allowed disabled:opacity-60"
             >
-              {loading ? "Logging in..." : "Login"}
+              {loading ? "Signing in..." : "Sign in"}
             </button>
           </form>
 
-          {error && (
-            <div className="mt-4 text-center bg-red-500/30 text-red-300 p-2 rounded-lg">
-              {error}
-            </div>
-          )}
-
-          <div className="mt-6 text-center">
-            <p className="text-gray-400">
-              Don't have an account?{" "}
-              <Link
-                to="/register"
-                className="text-purple-400 hover:text-purple-300 font-medium transition-colors duration-200"
-              >
-                Sign up here
-              </Link>
-            </p>
-          </div>
+          <p className="mt-6 text-center text-sm text-[#748178]">
+            New to NGO Connect?{" "}
+            <Link
+              to="/register"
+              className="font-semibold text-[#367151] underline decoration-[#bed4c1] underline-offset-4 transition hover:text-[#214f39]"
+            >
+              Create an account
+            </Link>
+          </p>
         </div>
+        <p className="mt-6 text-center text-xs text-[#8a968d]">
+          Together, we can make a real difference.
+        </p>
       </div>
     </div>
   );

@@ -26,14 +26,17 @@ const generateAccessAndRefreshTokens = async (userId) => {
 
 const registerUser = asyncHandler(async (req, res) => {
   // get user details
-  const { fullName, email, password, contactNo, role } = req.body;
+  const { fullName, email, password, contactNo, role } = req.body || {};
 
-  // validation - not empty
   if (
-    !fullName?.trim() ||
-    !email?.trim() ||
-    !password?.trim() ||
-    !contactNo?.trim()
+    typeof fullName !== "string" ||
+    !fullName.trim() ||
+    typeof email !== "string" ||
+    !email.trim() ||
+    typeof password !== "string" ||
+    !password.trim() ||
+    typeof contactNo !== "string" ||
+    !contactNo.trim()
   ) {
     throw new ApiError(400, "All fields are required!");
   }
@@ -54,7 +57,7 @@ const registerUser = asyncHandler(async (req, res) => {
 
     // check if avatar got uploaded on cloudinary
     if (!avatar) {
-      fs.unlinkSync(avatarLocalPath); // clean up file
+      fs.rmSync(avatarLocalPath, { force: true });
       throw new ApiError(500, "Avatar upload failed. Please try again.");
     }
   }
@@ -77,7 +80,7 @@ const registerUser = asyncHandler(async (req, res) => {
   // check for user creation
   if (!createdUser) {
     if (avatarLocalPath) {
-      fs.unlinkSync(avatarLocalPath);
+      fs.rmSync(avatarLocalPath, { force: true });
     }
     throw new ApiError(500, "Something went wrong while registering the user");
   }
@@ -89,11 +92,14 @@ const registerUser = asyncHandler(async (req, res) => {
 });
 
 const loginUser = asyncHandler(async (req, res) => {
-  // get user detailes from frontend
-  const { email, password } = req.body;
+  const { email, password } = req.body || {};
 
-  // validation - email not empty
-  if (!email || !password) {
+  if (
+    typeof email !== "string" ||
+    !email.trim() ||
+    typeof password !== "string" ||
+    !password
+  ) {
     throw new ApiError(400, "All fields are required!");
   }
 
@@ -171,51 +177,52 @@ const logoutUser = asyncHandler(async (req, res) => {
 
 const refreshAccessToken = asyncHandler(async (req, res) => {
   const incomingRefreshToken =
-    req.cookies.refreshToken || req.body.refreshToken;
+    req.cookies.refreshToken || req.body?.refreshToken;
 
   if (!incomingRefreshToken) {
     throw new ApiError(401, "Unauthorized request");
   }
 
+  let decodedToken;
   try {
-    const decodedToken = jwt.verify(
+    decodedToken = jwt.verify(
       incomingRefreshToken,
       process.env.REFRESH_TOKEN_SECRET
     );
-
-    const user = await User.findById(decodedToken?._id);
-
-    if (!user) {
-      throw new ApiError(401, "Invalid refresh token");
-    }
-
-    if (incomingRefreshToken !== user?.refreshToken) {
-      throw new ApiError(401, "Refresh Token is expired or used");
-    }
-
-    const options = {
-      httpOnly: true,
-      secure: true,
-      sameSite: "none",
-    };
-
-    const { accessToken, newRefreshToken } =
-      await generateAccessAndRefreshTokens(user._id);
-
-    return res
-      .status(200)
-      .cookie("accessToken", accessToken)
-      .cookie("refreshToken", newRefreshToken)
-      .json(
-        new ApiResponse(
-          200,
-          { accessToken, refreshToken: newRefreshToken },
-          "Access token refreshed!"
-        )
-      );
-  } catch (error) {
-    throw new ApiError(401, error?.message || "Invalid refresh token");
+  } catch {
+    throw new ApiError(401, "Invalid refresh token.");
   }
+
+  const user = await User.findById(decodedToken?._id);
+
+  if (!user) {
+    throw new ApiError(401, "Invalid refresh token.");
+  }
+
+  if (incomingRefreshToken !== user.refreshToken) {
+    throw new ApiError(401, "Refresh token is expired or has already been used.");
+  }
+
+  const options = {
+    httpOnly: true,
+    secure: true,
+    sameSite: "none",
+  };
+
+  const { accessToken, newRefreshToken } =
+    await generateAccessAndRefreshTokens(user._id);
+
+  return res
+    .status(200)
+    .cookie("accessToken", accessToken, options)
+    .cookie("refreshToken", newRefreshToken, options)
+    .json(
+      new ApiResponse(
+        200,
+        { accessToken, refreshToken: newRefreshToken },
+        "Access token refreshed!"
+      )
+    );
 });
 
 const getCurrentUser = asyncHandler(async (req, res) => {

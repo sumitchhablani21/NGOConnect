@@ -1,7 +1,8 @@
 import React, { useEffect, useState } from "react";
-import { useParams } from "react-router-dom";
+import { Link, useParams } from "react-router-dom";
 import apiClient from "../api/axios";
-import { FaUser } from "react-icons/fa";
+import EventCard from "../components/EventCard";
+import { FaArrowLeft, FaCalendarAlt } from "react-icons/fa";
 
 const OwnerEvents = () => {
   const { ownerId } = useParams();
@@ -34,92 +35,62 @@ const OwnerEvents = () => {
     fetchEvents();
   }, [ownerId]);
 
-  if (loading)
-    return (
-      <div className="text-center text-white text-lg py-10">Loading...</div>
-    );
-
-  if (error)
-    return (
-      <div className="text-center text-red-500 text-lg py-10">{error}</div>
-    );
-
   return (
-    <div className="min-h-screen bg-slate-900 px-4 sm:px-10 py-10">
-      <h1 className="text-3xl text-white font-semibold mb-8">
-        Events by <span> {ownerName} </span>
-      </h1>
+    <div className="page-shell min-h-[calc(100vh-4.5rem)] px-5 py-12 sm:px-8 sm:py-16 lg:px-12">
+      <div className="mx-auto max-w-7xl">
+        <Link
+          to="/events"
+          className="inline-flex items-center gap-2 text-sm font-medium text-[#617267] transition hover:text-[#255b43] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#3b7655]"
+        >
+          <FaArrowLeft aria-hidden="true" size={12} />
+          All events
+        </Link>
 
-      {events.length === 0 ? (
-        <p className="text-center text-gray-300 text-lg font-medium">
-          No events found for this owner.
-        </p>
-      ) : (
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-10">
-          {events.map((event) => (
-            <div
-              key={event._id}
-              onClick={() => navigate(`/events/${event._id}`)}
-              className="cursor-pointer bg-white rounded-2xl shadow-md hover:shadow-xl transition-transform duration-300 transform hover:scale-[1.03] overflow-hidden border border-gray-100"
-            >
-              {/* Event Image */}
-              <div className="w-full h-60 bg-gray-100 flex items-center justify-center">
-                {event.images && event.images.length > 0 ? (
-                  <img
-                    src={event.images[0]}
-                    alt={event.title || "Event image"}
-                    className="max-h-60 w-auto object-contain"
-                  />
-                ) : (
-                  <div className="text-gray-500 text-sm">
-                    No Image Available
-                  </div>
-                )}
-              </div>
-
-              {/* Card Content */}
-              <div className="px-3 py-2 space-y-2">
-                <h2 className="text-xl font-bold text-gray-800 line-clamp-1">
-                  {event.title}
-                </h2>
-                <p className="text-gray-600 text-sm line-clamp-2">
-                  {event.description}
-                </p>
-
-                {/* Event Meta */}
-                <div className="flex justify-between items-center text-sm text-gray-500 pt-4 space-x-2">
-                  <span>{new Date(event.date).toLocaleDateString()}</span>
-                  <span className="text-right">{event.location}</span>
-                </div>
-
-                {/* Owner Info */}
-                <div className="flex items-center gap-3 pt-4 border-t border-gray-100">
-                  {event.owner?.avatar ? (
-                    <img
-                      src={event.owner.avatar}
-                      alt={`${event.owner.fullName}'s avatar`}
-                      className="w-9 h-9 rounded-full object-cover border border-gray-200"
-                    />
-                  ) : (
-                    <div className="w-9 h-9 rounded-full bg-gray-200 flex items-center justify-center border border-gray-200">
-                      <FaUser className="text-gray-500 text-lg" />
-                    </div>
-                  )}
-                  <div
-                    className="text-gray-700 font-medium text-sm cursor-pointer hover:underline"
-                    onClick={(e) => {
-                      e.stopPropagation();
-                      navigate(`/events/owner/${event.owner._id}`);
-                    }}
-                  >
-                    {event.owner.fullName}
-                  </div>
-                </div>
-              </div>
-            </div>
-          ))}
+        <div className="mt-8">
+          <span className="eyebrow">From the community</span>
+          <h1 className="section-title mt-4">
+            {ownerName ? `Events by ${ownerName}` : "Community events"}
+          </h1>
+          {!loading && !error && (
+            <p className="mt-3 flex items-center gap-2 text-sm text-[#748178]">
+              <FaCalendarAlt aria-hidden="true" size={13} />
+              {events.length} {events.length === 1 ? "event" : "events"}
+            </p>
+          )}
         </div>
-      )}
+
+        {loading ? (
+          <div
+            className="mt-12 flex min-h-48 items-center justify-center"
+            aria-label="Loading events"
+            aria-busy="true"
+          >
+            <span className="h-9 w-9 animate-spin rounded-full border-2 border-[#dbe7db] border-t-[#4d8060]" />
+          </div>
+        ) : error ? (
+          <div
+            role="alert"
+            className="mt-10 rounded-2xl border border-[#f1d5d0] bg-white px-5 py-4 text-sm text-[#a34539]"
+          >
+            {error}
+          </div>
+        ) : events.length === 0 ? (
+          <div className="mt-12 rounded-[1.75rem] border border-dashed border-[#d8e3d7] bg-white/65 px-6 py-14 text-center">
+            <h2 className="text-xl font-semibold text-[#2c3e32]">
+              No events to show
+            </h2>
+            <p className="mt-2 text-sm text-[#748178]">
+              This organizer hasn’t shared any events yet.
+            </p>
+          </div>
+        ) : (
+          <div className="mt-10 grid gap-5 sm:grid-cols-2 lg:mt-12 lg:grid-cols-3">
+            {events.map((event) => (
+              <EventCard key={event._id} event={event} />
+            ))}
+          </div>
+        )}
+      </div>
     </div>
   );
 };

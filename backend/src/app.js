@@ -1,6 +1,8 @@
 import express from "express";
 import cors from "cors";
 import cookieParser from "cookie-parser";
+import { ApiError } from "./utils/ApiError.js";
+import { errorHandler } from "./middlewares/error.middleware.js";
 
 const app = express();
 
@@ -29,5 +31,10 @@ import eventRouter from "./routes/event.routes.js";
 
 app.use("/api/v1/users", userRouter);
 app.use("/api/v1/events", eventRouter);
+
+app.use("/api/v1", (req, res, next) => {
+  next(new ApiError(404, "API endpoint not found."));
+});
+app.use(errorHandler);
 
 export { app };

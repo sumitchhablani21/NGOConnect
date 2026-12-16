@@ -7,7 +7,13 @@ function ProtectedRoute() {
 
   if (loading) {
     return (
-      <div className="pt-24 text-center text-gray-400">Authenticating...</div>
+      <div
+        className="page-shell flex min-h-[calc(100vh-4.5rem)] items-center justify-center gap-3 text-sm text-[#68766d]"
+        role="status"
+      >
+        <span className="h-5 w-5 animate-spin rounded-full border-2 border-[#dbe7db] border-t-[#4d8060]" />
+        Checking your account...
+      </div>
     );
   }
   return currentUser ? <Outlet /> : <Navigate to="/login" replace />;

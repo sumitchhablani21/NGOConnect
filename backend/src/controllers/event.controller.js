@@ -8,11 +8,24 @@ import { User } from "../models/user.model.js";
 
 const createEvent = asyncHandler(async (req, res) => {
   // get event details
-  const { title, description, date, location } = req.body;
+  const { title, description, date, location } = req.body || {};
 
-  // validate - not empty
-  if (!title.trim() || !description.trim() || !date || !location.trim()) {
+  if (
+    typeof title !== "string" ||
+    !title.trim() ||
+    typeof description !== "string" ||
+    !description.trim() ||
+    typeof date !== "string" ||
+    !date.trim() ||
+    typeof location !== "string" ||
+    !location.trim()
+  ) {
     throw new ApiError(400, "All fields are required!");
+  }
+
+  const eventDate = new Date(date);
+  if (Number.isNaN(eventDate.getTime())) {
+    throw new ApiError(400, "Please provide a valid event date.");
   }
 
   // check if user is "admin" or not
@@ -34,7 +47,7 @@ const createEvent = asyncHandler(async (req, res) => {
 
     // check if image is uploaded or not
     if (!uploadedImage) {
-      imageLocalPaths.forEach((image) => fs.unlinkSync(image)); // clean up all files
+      imageLocalPaths.forEach((image) => fs.rmSync(image, { force: true }));
       throw new ApiError(500, "Image upload failed. Please try again.");
     }
 
@@ -46,7 +59,7 @@ const createEvent = asyncHandler(async (req, res) => {
   const event = await Event.create({
     title,
     description,
-    date: new Date(date),
+    date: eventDate,
     location,
     images: uploadedImageUrls,
     imagePublicIds: uploadedImagePublicIds,
@@ -55,7 +68,7 @@ const createEvent = asyncHandler(async (req, res) => {
 
   // check for event creation
   if (!event) {
-    imageLocalPaths.forEach((image) => fs.unlinkSync(image));
+    imageLocalPaths.forEach((image) => fs.rmSync(image, { force: true }));
     throw new ApiError(500, "Something went wrong while creating the event.");
   }
 
@@ -130,7 +143,7 @@ const updateEvent = asyncHandler(async (req, res) => {
   }
 
   // Extract fields from body
-  const { title, description, date, location, status } = req.body;
+  const { title, description, date, location, status } = req.body || {};
 
   // Update only provided fields
   if (title) event.title = title;
@@ -141,22 +154,26 @@ const updateEvent = asyncHandler(async (req, res) => {
 
   // Handle image updates (if new files uploaded)
   const files = req.files?.images || req.files || [];
+  let previousImagePublicIds = [];
   if (files.length > 0) {
-    // Delete old images from cloudinary
-    for (const publicId of event.imagePublicIds) {
-      try {
-        await cloudinary.uploader.destroy(publicId);
-      } catch (error) {
-        console.log(error);
-      }
-    }
-
-    // Upload new images on cloudinary
+    previousImagePublicIds = [...event.imagePublicIds];
     const imageUrls = [];
     const imagePublicIds = [];
 
     for (const file of files) {
       const uploadResponse = await uploadOnCloudinary(file.path);
+      if (!uploadResponse) {
+        files.forEach(({ path }) => fs.rmSync(path, { force: true }));
+        for (const publicId of imagePublicIds) {
+          try {
+            await cloudinary.uploader.destroy(publicId);
+          } catch (error) {
+            console.error("Failed to clean up uploaded event image:", error);
+          }
+        }
+        throw new ApiError(500, "Image upload failed. Please try again.");
+      }
+
       imageUrls.push(uploadResponse.secure_url);
       imagePublicIds.push(uploadResponse.public_id);
     }
@@ -166,6 +183,14 @@ const updateEvent = asyncHandler(async (req, res) => {
   }
 
   await event.save();
+
+  for (const publicId of previousImagePublicIds) {
+    try {
+      await cloudinary.uploader.destroy(publicId);
+    } catch (error) {
+      console.error("Image deletion from cloudinary failed:", error);
+    }
+  }
 
   return res
     .status(200)
@@ -178,12 +203,6 @@ const getAllEvents = asyncHandler(async (req, res) => {
     .populate("owner", "fullName email avatar")
     .sort({ createdAt: -1 });
 
-  // check if events are fetched
-  if (events.length === 0) {
-    throw new ApiError(404, "No events found!");
-  }
-
-  //return response
   return res
     .status(200)
     .json(new ApiResponse(200, events, "Events fetched successfully!"));
@@ -260,23 +279,23 @@ const eventRegister = asyncHandler(async (req, res) => {
     throw new ApiError(400, "User must be logged in.");
   }
 
-  // find event
-  const event = await Event.findById(eventId);
-  if (!event) {
-    throw new ApiError(404, "Event not found.");
-  }
+  const event = await Event.findOneAndUpdate(
+    { _id: eventId, volunteers: { $ne: userId } },
+    { $addToSet: { volunteers: userId } },
+    { new: true }
+  );
 
-  // Prevent duplicate registration
-  if (event.volunteers.includes(userId)) {
+  if (!event) {
+    const eventExists = await Event.exists({ _id: eventId });
+    if (!eventExists) {
+      throw new ApiError(404, "Event not found.");
+    }
+
     throw new ApiError(
       400,
       "You are already registered as a volunteer for this event."
     );
   }
-
-  // Add user to volunteers list
-  event.volunteers.push(userId);
-  await event.save();
 
   return res
     .status(200)

@@ -2,38 +2,36 @@ import React from "react";
 
 const Creator = () => {
   return (
-    <section id="creator" className="bg-slate-900 py-20 px-4 sm:px-6 lg:px-8">
-      <div className="max-w-4xl mx-auto text-center">
-        <h2 className="text-3xl sm:text-3xl md:text-4xl font-bold text-white mb-16">
-          From the Creator
-        </h2>
-
-        <div className="mb-8">
-          <div className="w-50 h-50 sm:w-60 sm:h-60 rounded-full mx-auto border-4 border-purple-500 p-1 hover:scale-105 transition-transform duration-300">
+    <section id="creator" className="page-shell px-5 py-20 sm:px-8 sm:py-28 lg:px-12">
+      <div className="mx-auto grid max-w-6xl items-center gap-10 md:grid-cols-[0.7fr_1.3fr] md:gap-16">
+        <div className="relative mx-auto w-full max-w-[19rem]">
+          <div className="absolute -left-4 top-8 h-24 w-24 rounded-full bg-[#dfead8]" />
+          <div className="relative overflow-hidden rounded-[2rem] border-[10px] border-white bg-[#e7eee4] shadow-[0_24px_50px_-28px_rgba(29,75,52,0.5)]">
             <img
               src="/sumit.png"
-              className="w-full h-full rounded-full object-cover"
+              alt="Sumit Chhablani"
+              className="aspect-[4/5] w-full object-cover"
+              loading="lazy"
             />
           </div>
+          <span className="absolute -bottom-4 -right-3 rounded-full border border-[#e5ebe3] bg-white px-4 py-2 text-xs font-medium text-[#55705d] shadow-sm">
+            Built with purpose
+          </span>
         </div>
-
-        <div className="mb-8">
-          <h3 className="text-2xl sm:text-3xl font-bold text-white mb-2">
-            Sumit Chhablani
-          </h3>
-          <p className="text-purple-400 text-lg font-medium">
-            Full Stack Developer | IIT (ISM) Dhanbad
-          </p>
-        </div>
-
-        <div className="max-w-3xl mx-auto">
-          <p className="text-gray-300 text-lg sm:text-xl leading-relaxed">
-            "I built NGO Connect to bring our volunteer community together in
-            one digital space. My aim is to make communication smoother,
-            collaboration stronger, and our impact greater. I hope you find it
-            helpful. Together, we can make a real difference in our
-            communities."
-          </p>
+        <div>
+          <span className="eyebrow">A note from the creator</span>
+          <h2 className="section-title mt-5">Made for people who care.</h2>
+          <blockquote className="mt-6 max-w-2xl font-serif text-xl leading-8 text-[#64736a] sm:text-2xl sm:leading-9">
+            “I built NGO Connect to bring our volunteer community together in
+            one digital space. I hope it makes communication smoother,
+            collaboration stronger, and our impact greater.”
+          </blockquote>
+          <div className="mt-8 border-t border-[#dfe7dd] pt-5">
+            <p className="font-semibold text-[#28392f]">Sumit Chhablani</p>
+            <p className="mt-1 text-sm text-[#7b887e]">
+              Full Stack Developer · IIT (ISM) Dhanbad
+            </p>
+          </div>
         </div>
       </div>
     </section>
